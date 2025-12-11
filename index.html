@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>IT Quiz Leaderboard</title>
+  <style>
+    body { font-family: Arial; text-align: center; background: #f0f0f0; }
+    table { margin: 20px auto; border-collapse: collapse; }
+    th, td { padding: 10px 20px; border: 1px solid #ccc; }
+    th { background: #333; color: white; }
+  </style>
+</head>
+<body>
+  <h1>IT Quiz Leaderboard</h1>
+  <table id="leaderboard">
+    <thead>
+      <tr>
+        <th>Player</th>
+        <th>Score</th>
+        <th>Difficulty</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getDatabase, ref, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "your-app.firebaseapp.com",
+      databaseURL: "https://your-app-default-rtdb.firebaseio.com",
+      projectId: "your-app",
+      storageBucket: "your-app.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const scoresRef = ref(db, 'scores');
+
+    function updateLeaderboard(data) {
+      const tbody = document.querySelector("#leaderboard tbody");
+      tbody.innerHTML = "";
+      const sorted = Object.entries(data).sort((a,b)=>b[1].score - a[1].score);
+      sorted.forEach(([player, info]) => {
+        const tr = document.createElement("tr");
+        const date = new Date(info.date).toLocaleString();
+        tr.innerHTML = `<td>${player}</td><td>${info.score}</td><td>${info.difficulty}</td><td>${date}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    onValue(scoresRef, (snapshot) => {
+      if(snapshot.exists()) updateLeaderboard(snapshot.val());
+    });
+  </script>
+</body>
+</html>
